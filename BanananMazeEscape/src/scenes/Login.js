@@ -19,7 +19,8 @@ export class Login extends Scene {
     this.load.image("password", "assets/password.png");
     this.load.image("SignIn", "assets/SignIn.png");
     this.load.image("PasswordIcon", "assets/PasswordIcon.png");
-    this.load.image("UsernameIcon", "assets/UsernameIcon.png");
+    // Note: actual file name in public/assets is 'USernameIcon.png' (capital S)
+    this.load.image("UsernameIcon", "assets/USernameIcon.png");
     this.load.image("Username", "assets/Username.png");
     this.load.image("GameTitle", "assets/GameTitle.png");
     this.load.image("LoginBack", "assets/LoginBack.png");

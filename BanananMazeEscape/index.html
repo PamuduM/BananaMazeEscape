@@ -12,6 +12,14 @@
     <div id="app">
         <div id="game-container"></div>
     </div>
+    <script>
+        try {
+            const params = new URLSearchParams(window.location.search);
+            if (params.has('reset')) {
+                localStorage.removeItem('token');
+            }
+        } catch (e) { /* ignore */ }
+    </script>
     <script type="module" src="src/main.js"></script>
 </body>
 </html>

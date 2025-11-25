@@ -17,10 +17,17 @@ export class SignIn extends Scene {
   }
 
   async handleSignIn() {
-    const username = this.usernameInput.getChildByName("username").value;
-    const password = this.passwordInput.getChildByName("password").value;
+    const username = this.usernameInput.getChildByName("username").value?.trim();
+    const password = this.passwordInput.getChildByName("password").value?.trim();
+
+    if (!username || !password) {
+      this.feedbackText.setText("Please enter a username and password");
+      return;
+    }
 
     try {
+      this.setButtonsEnabled(false);
+
       const response = await fetch(`${this.baseUrl}/auth/register`, {
         method: "POST",
         headers: {
@@ -29,17 +36,19 @@ export class SignIn extends Scene {
         body: JSON.stringify({ username, password }),
       });
 
-      const data = await response.json();
+      const data = await response.json().catch(() => ({}));
 
       if (!response.ok) {
-        throw new Error(data.error || "Registration failed");
+        throw new Error(data.error || `Registration failed (${response.status})`);
       }
 
-      // Registration successful, proceed to login screen
-      this.scene.start("Login");
+      this.feedbackText.setColor("#00AA00").setText("Registration successful! Redirecting to Login...");
+      this.time.delayedCall(800, () => this.scene.start("Login"));
     } catch (error) {
       console.error("Registration error:", error);
-      // Add user-facing error handling here
+      this.feedbackText.setColor("#FF0000").setText(error.message || "Registration failed. Please try again.");
+    } finally {
+      this.setButtonsEnabled(true);
     }
   }
 
@@ -50,17 +59,17 @@ export class SignIn extends Scene {
     const signUpTitle = this.add.image(1075, 325, "SignUpTitle");
     signUpTitle.setScale(0.7);
 
-    const signIn = this.add
+    this.signInButton = this.add
       .image(960, 680, "SignIn")
       .setInteractive({ useHandCursor: true });
-    signIn.setScale(0.7);
-    signIn.on("pointerdown", () => this.handleSignIn());
+    this.signInButton.setScale(0.7);
+    this.signInButton.on("pointerdown", () => this.handleSignIn());
 
-    const exitButton = this.add
+    this.exitButton = this.add
       .image(1460, 765, "ExitButton")
       .setInteractive({ useHandCursor: true });
-    exitButton.setScale(0.7);
-    exitButton.on("pointerdown", () => {
+    this.exitButton.setScale(0.7);
+    this.exitButton.on("pointerdown", () => {
       this.scene.start("Login");
     });
 
@@ -92,5 +101,22 @@ export class SignIn extends Scene {
            background-color: #FDE7BB;
            color: #000000;
          ">`);
+
+    // Feedback text for errors/success
+    this.feedbackText = this.add.text(960, 750, "", {
+      fontSize: "22px",
+      color: "#FF0000",
+      fontFamily: "Arial",
+    }).setOrigin(0.5);
+  }
+
+  setButtonsEnabled(enabled) {
+    if (!this.signInButton || !this.exitButton) return;
+    this.signInButton.disableInteractive();
+    this.exitButton.disableInteractive();
+    if (enabled) {
+      this.signInButton.setInteractive({ useHandCursor: true });
+      this.exitButton.setInteractive({ useHandCursor: true });
+    }
   }
 }

@@ -29,6 +29,11 @@ export class GamePlay extends Scene {
   }
 
   async create() {
+    // Reset game state on fresh entry
+    gameOver = false;
+    score = 0;
+    this.physics.resume();
+
     this.add.image(960, 550, "sky").setDisplaySize(1920, 1080);
     this.add.image(960, 550, "star").setScale(1.5);
 
@@ -63,10 +68,23 @@ export class GamePlay extends Scene {
       frameRate: 10,
       repeat: -1,
     });
-    player.body.setGravity(100);
+    // Ensure correct per-body gravity (Y) without affecting world gravity
+    player.body.setGravityY(100);
 
-    //Controlling the player with the keyboard
+    // Controlling the player with the keyboard and prevent browser default
     cursors = this.input.keyboard.createCursorKeys();
+    this.input.keyboard.addCapture([
+      Phaser.Input.Keyboard.KeyCodes.LEFT,
+      Phaser.Input.Keyboard.KeyCodes.RIGHT,
+      Phaser.Input.Keyboard.KeyCodes.UP,
+      Phaser.Input.Keyboard.KeyCodes.DOWN,
+    ]);
+
+    // Simple on-screen debug to verify input + physics
+    this.debugText = this.add.text(16, 8, "", {
+      fontSize: "16px",
+      color: "#ffffff",
+    });
 
     stars = this.physics.add.group({
       key: "star",
@@ -127,6 +145,16 @@ export class GamePlay extends Scene {
     }
     if (cursors.up.isDown && player.body.touching.down) {
       player.setVelocityY(-750);
+    }
+
+    // Update debug HUD
+    if (this.debugText) {
+      this.debugText.setText(
+        `L:${cursors.left.isDown ? 1 : 0} R:${cursors.right.isDown ? 1 : 0} U:${cursors.up.isDown ? 1 : 0} | ` +
+          `VX:${Math.round(player.body.velocity.x)} VY:${Math.round(
+            player.body.velocity.y
+          )} | onGround:${player.body.touching.down ? 1 : 0}`
+      );
     }
   }
 

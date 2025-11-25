@@ -19,6 +19,14 @@ if (process.env.NODE_ENV === "development") {
   app.use(morganMiddleware.prod);
 }
 
+// Optional GPT-5 feature flag header (stub): enable globally if GPT5_ENABLED=true
+if (process.env.GPT5_ENABLED === "true") {
+  app.use((req, res, next) => {
+    res.setHeader("X-GPT5-Enabled", "true");
+    next();
+  });
+}
+
 // Routes
 app.use("/auth", authRoutes);
 app.use("/leaderboard", leaderboardRoutes);
